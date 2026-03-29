@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus — The AI-Powered Platform</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="index.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50:  '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            },
+            ink: {
+              DEFAULT: '#0a0f0d',
+              soft:    '#1a2319',
+              muted:   '#2e3d32',
+            }
+          },
+          animation: {
+            'fade-up':    'fadeUp 0.7s ease forwards',
+            'fade-in':    'fadeIn 0.6s ease forwards',
+            'float':      'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4,0,0.6,1) infinite',
+            'spin-slow':  'spin 20s linear infinite',
+            'marquee':    'marquee 28s linear infinite',
+          },
+          keyframes: {
+            fadeUp:  { '0%': { opacity:'0', transform:'translateY(32px)' }, '100%': { opacity:'1', transform:'translateY(0)' } },
+            fadeIn:  { '0%': { opacity:'0' }, '100%': { opacity:'1' } },
+            float:   { '0%,100%': { transform:'translateY(0)' }, '50%': { transform:'translateY(-18px)' } },
+            marquee: { '0%': { transform:'translateX(0)' }, '100%': { transform:'translateX(-50%)' } },
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<!-- ══════════════════════════════════════════════════════════
+     BODY — starts in dark mode
+═══════════════════════════════════════════════════════════ -->
+<body id="body" class="relative z-0 antialiased">
+
+<!-- ── Custom cursor elements ───────────────────────────── -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- ── Scroll progress bar ──────────────────────────────── -->
+<div id="scroll-progress-bar"></div>
+
+<!-- ── Scroll indicator pill ────────────────────────────── -->
+<div id="scroll-pill">
+  <div id="scroll-pill-inner">
+    <div id="scroll-emojis">
+      <span>🖱️</span>
+      <span>👇</span>
+      <span>✨</span>
+    </div>
+    <span id="scroll-label">Scroll</span>
+  </div>
+</div>
+
+<!-- ── NAVBAR ───────────────────────────────────────────── -->
+<header id="navbar" class="fixed top-0 inset-x-0 z-50 px-6 py-4">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--accent)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-white">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="font-display font-700 text-lg" style="color:var(--text)">Nexus</span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden md:flex items-center gap-8">
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#how"      class="nav-link">How It Works</a>
+      <a href="#pricing"  class="nav-link">Pricing</a>
+      <a href="#faq"      class="nav-link">FAQ</a>
+    </nav>
+
+    <!-- Right side -->
+    <div class="hidden md:flex items-center gap-4">
+      <!-- Dark mode toggle -->
+      <button id="theme-toggle" aria-label="Toggle theme"
+        class="w-11 h-6 rounded-full relative flex items-center px-0.5 transition-colors duration-300"
+        style="background:var(--bg-card); border:1px solid var(--border)">
+        <span id="toggle-knob" class="w-5 h-5 rounded-full flex items-center justify-center text-xs"
+          style="background:var(--accent)">
+          <!-- sun/moon icons injected via JS -->
+        </span>
+      </button>
+      <a href="#" class="btn-outline text-sm py-2 px-5">Sign in</a>
+      <a href="#" class="btn-primary text-sm py-2 px-5">Start free</a>
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button id="burger" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Menu">
+      <span class="w-5 h-0.5 rounded" style="background:var(--text); transition:all .3s" id="b1"></span>
+      <span class="w-5 h-0.5 rounded" style="background:var(--text); transition:all .3s" id="b2"></span>
+      <span class="w-5 h-0.5 rounded" style="background:var(--text); transition:all .3s" id="b3"></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile menu -->
+<div id="mobile-menu" class="fixed inset-x-0 top-0 z-40 pt-20 pb-8 px-6 glass md:hidden">
+  <nav class="flex flex-col gap-6">
+    <a href="#features" class="nav-link text-base close-menu">Features</a>
+    <a href="#how"      class="nav-link text-base close-menu">How It Works</a>
+    <a href="#pricing"  class="nav-link text-base close-menu">Pricing</a>
+    <a href="#faq"      class="nav-link text-base close-menu">FAQ</a>
+  </nav>
+  <div class="mt-8 flex flex-col gap-3">
+    <a href="#" class="btn-outline text-center">Sign in</a>
+    <a href="#" class="btn-primary text-center justify-center">Start free</a>
+  </div>
+</div>
+
+<!-- ── HERO ─────────────────────────────────────────────── -->
+<section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-24 pb-20 px-6">
+
+  <!-- Background blobs -->
+  <div class="blob w-[600px] h-[600px] top-[-150px] left-[-200px] opacity-20"
+       style="background: radial-gradient(circle, #22c55e 0%, transparent 70%)"></div>
+  <div class="blob w-[400px] h-[400px] bottom-[-100px] right-[-100px] opacity-15"
+       style="background: radial-gradient(circle, #86efac 0%, transparent 70%)"></div>
+
+  <!-- Grid pattern -->
+  <div class="absolute inset-0 pointer-events-none opacity-[0.03]"
+       style="background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px); background-size: 60px 60px;"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto text-center">
+    <!-- Badge -->
+    <div class="inline-flex items-center gap-2 mb-6 badge animate-fade-in" style="animation-delay:.1s; opacity:0; animation-fill-mode:forwards">
+      <span class="w-1.5 h-1.5 rounded-full animate-pulse-slow" style="background:var(--accent)"></span>
+      Now in public beta — Join 12,000+ teams
+    </div>
+
+    <!-- Headline -->
+    <h1 class="font-display text-5xl sm:text-6xl md:text-7xl font-800 leading-[1.05] mb-6
+               animate-fade-up" style="animation-delay:.2s; opacity:0; animation-fill-mode:forwards; color:var(--text)">
+      Build faster.<br/>
+      <span class="grad-text">Ship smarter.</span><br/>
+      Scale infinitely.
+    </h1>
+
+    <!-- Sub -->
+    <p class="text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed
+              animate-fade-up" style="animation-delay:.35s; opacity:0; animation-fill-mode:forwards; color:var(--muted)">
+      Nexus unifies your entire product workflow — from ideation to deployment — 
+      with AI at every step. Stop switching tools. Start shipping.
+    </p>
+
+    <!-- CTAs -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center
+                animate-fade-up" style="animation-delay:.5s; opacity:0; animation-fill-mode:forwards">
+      <a href="#" class="btn-primary text-base">
+        Get started free
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#" class="btn-outline text-base">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        Watch demo (2 min)
+      </a>
+    </div>
+
+    <!-- Social proof -->
+    <p class="mt-8 text-sm animate-fade-in" style="animation-delay:.7s; opacity:0; animation-fill-mode:forwards; color:var(--muted)">
+      No credit card required · Free forever plan · Cancel anytime
+    </p>
+
+    <!-- Hero visual (dashboard mockup) -->
+    <div class="mt-16 animate-fade-up" style="animation-delay:.6s; opacity:0; animation-fill-mode:forwards">
+      <div class="relative mx-auto max-w-3xl glass rounded-2xl overflow-hidden p-1"
+           style="box-shadow: 0 40px 120px rgba(34,197,94,.15), 0 0 0 1px var(--border)">
+        <!-- Fake browser bar -->
+        <div class="flex items-center gap-2 px-4 py-2.5" style="background:var(--bg-card); border-bottom:1px solid var(--border)">
+          <span class="w-3 h-3 rounded-full bg-red-500 opacity-80"></span>
+          <span class="w-3 h-3 rounded-full bg-yellow-400 opacity-80"></span>
+          <span class="w-3 h-3 rounded-full bg-green-500 opacity-80"></span>
+          <div class="flex-1 mx-4 rounded-md py-1 px-3 text-xs text-center" style="background:var(--bg); color:var(--muted)">
+            app.nexus.io/dashboard
+          </div>
+        </div>
+        <!-- Dashboard content -->
+        <div class="p-6 grid grid-cols-3 gap-4" style="background:var(--bg)">
+          <!-- Stat cards -->
+          <div class="glass rounded-xl p-4">
+            <p class="text-xs mb-1" style="color:var(--muted)">Active Users</p>
+            <p class="font-display text-2xl font-700" style="color:var(--text)">24.8k</p>
+            <p class="text-xs mt-1" style="color:var(--accent)">↑ 12.4%</p>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <p class="text-xs mb-1" style="color:var(--muted)">Revenue MRR</p>
+            <p class="font-display text-2xl font-700" style="color:var(--text)">$91.2k</p>
+            <p class="text-xs mt-1" style="color:var(--accent)">↑ 8.1%</p>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <p class="text-xs mb-1" style="color:var(--muted)">Uptime</p>
+            <p class="font-display text-2xl font-700" style="color:var(--text)">99.98%</p>
+            <p class="text-xs mt-1" style="color:var(--accent)">↑ stable</p>
+          </div>
+          <!-- Chart placeholder -->
+          <div class="col-span-2 glass rounded-xl p-4" style="min-height:120px">
+            <p class="text-xs mb-3" style="color:var(--muted)">Growth — Last 30 days</p>
+            <svg viewBox="0 0 300 80" class="w-full">
+              <defs>
+                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#22c55e" stop-opacity=".4"/>
+                  <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,70 C20,65 40,55 60,48 C80,41 100,50 120,38 C140,26 160,30 180,20 C200,10 220,18 240,12 C260,6 280,8 300,5 L300,80 L0,80Z"
+                    fill="url(#chartGrad)"/>
+              <path d="M0,70 C20,65 40,55 60,48 C80,41 100,50 120,38 C140,26 160,30 180,20 C200,10 220,18 240,12 C260,6 280,8 300,5"
+                    stroke="#22c55e" stroke-width="2" fill="none"/>
+            </svg>
+          </div>
+          <div class="glass rounded-xl p-4 flex flex-col gap-2">
+            <p class="text-xs" style="color:var(--muted)">AI Suggestions</p>
+            <div class="rounded-lg px-3 py-2 text-xs" style="background:rgba(34,197,94,.1); color:var(--accent)">
+              ✦ Optimize cache layer
+            </div>
+            <div class="rounded-lg px-3 py-2 text-xs" style="background:rgba(34,197,94,.06); color:var(--muted)">
+              ✦ Scale worker pool
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── LOGO MARQUEE ──────────────────────────────────────── -->
+<section class="py-12 overflow-hidden" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border)">
+  <p class="text-center text-sm mb-8" style="color:var(--muted)">Trusted by teams at world-class companies</p>
+  <div class="relative overflow-hidden">
+    <div class="marquee-track">
+      <!-- Two identical sets for seamless loop -->
+      <div class="flex items-center gap-16 px-8 whitespace-nowrap">
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Stripe</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Vercel</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Linear</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Notion</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Figma</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Loom</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Retool</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Supabase</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">PlanetScale</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Railway</span>
+      </div>
+      <div class="flex items-center gap-16 px-8 whitespace-nowrap" aria-hidden="true">
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Stripe</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Vercel</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Linear</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Notion</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Figma</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Loom</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Retool</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Supabase</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">PlanetScale</span>
+        <span class="font-display font-600 text-xl" style="color:var(--muted)">Railway</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ─────────────────────────────────────────────── -->
+<section class="py-20 px-6">
+  <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+    <div class="reveal">
+      <p class="font-display text-4xl md:text-5xl font-800 grad-text">12k+</p>
+      <p class="mt-2 text-sm" style="color:var(--muted)">Teams using Nexus</p>
+    </div>
+    <div class="reveal" style="transition-delay:.1s">
+      <p class="font-display text-4xl md:text-5xl font-800 grad-text">99.9%</p>
+      <p class="mt-2 text-sm" style="color:var(--muted)">Uptime SLA</p>
+    </div>
+    <div class="reveal" style="transition-delay:.2s">
+      <p class="font-display text-4xl md:text-5xl font-800 grad-text">3.2B</p>
+      <p class="mt-2 text-sm" style="color:var(--muted)">API calls served</p>
+    </div>
+    <div class="reveal" style="transition-delay:.3s">
+      <p class="font-display text-4xl md:text-5xl font-800 grad-text">140ms</p>
+      <p class="mt-2 text-sm" style="color:var(--muted)">Avg. response time</p>
+    </div>
+  </div>
+</section>
+
+<div class="h-px-grad mx-6 max-w-7xl mx-auto"></div>
+
+<!-- ── FEATURES ──────────────────────────────────────────── -->
+<section id="features" class="py-24 px-6">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <span class="badge" data-drift="ribbon-left">Features</span>
+      <h2 class="font-display text-4xl md:text-5xl font-700 mt-4 mb-4" style="color:var(--text)" data-drift="heading">
+        Everything your team needs.<br/><span class="grad-text">Nothing you don't.</span>
+      </h2>
+      <p class="text-lg max-w-2xl mx-auto" style="color:var(--muted)" data-drift="para-left">
+        Nexus gives you a unified platform to plan, build, and ship — powered by AI that actually understands your codebase.
+      </p>
+    </div>
+
+    <!-- Feature grid 3×2 -->
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <!-- F1 -->
+      <div class="feat-card glass rounded-2xl p-7 reveal">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5"
+             style="background:rgba(34,197,94,.12)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-600 text-lg mb-2" style="color:var(--text)">AI Code Review</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">
+          Deep, context-aware reviews that catch bugs before they ship. Trained on your codebase style and conventions.
+        </p>
+      </div>
+
+      <!-- F2 -->
+      <div class="feat-card glass rounded-2xl p-7 reveal" style="transition-delay:.08s">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5"
+             style="background:rgba(34,197,94,.12)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-600 text-lg mb-2" style="color:var(--text)">Smart Workspaces</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">
+          Collaborative spaces that adapt to your workflow. Docs, tasks, and code all in one view — no more tab juggling.
+        </p>
+      </div>
+
+      <!-- F3 -->
+      <div class="feat-card glass rounded-2xl p-7 reveal" style="transition-delay:.16s">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5"
+             style="background:rgba(34,197,94,.12)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-600 text-lg mb-2" style="color:var(--text)">Real-time Analytics</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">
+          Live dashboards for every metric that matters — from deploy frequency to error rates and user behaviour.
+        </p>
+      </div>
+
+      <!-- F4 -->
+      <div class="feat-card glass rounded-2xl p-7 reveal" style="transition-delay:.24s">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5"
+             style="background:rgba(34,197,94,.12)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-600 text-lg mb-2" style="color:var(--text)">One-click Deployments</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">
+          Connect your repo and go live in seconds. Automatic previews, rollbacks, and zero-downtime releases built in.
+        </p>
+      </div>
+
+      <!-- F5 -->
+      <div class="feat-card glass rounded-2xl p-7 reveal" style="transition-delay:.32s">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5"
+             style="background:rgba(34,197,94,.12)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-600 text-lg mb-2" style="color:var(--text)">Enterprise Security</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">
+          SOC 2 Type II, SSO, RBAC, and end-to-end encryption. Your code and data never leave your control.
+        </p>
+      </div>
+
+      <!-- F6 -->
+      <div class="feat-card glass rounded-2xl p-7 reveal" style="transition-delay:.4s">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-5"
+             style="background:rgba(34,197,94,.12)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-600 text-lg mb-2" style="color:var(--text)">400+ Integrations</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">
+          Connect with Slack, GitHub, Jira, Datadog, PagerDuty and hundreds more. Your tools, unified.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ──────────────────────────────────────── -->
+<section id="how" class="py-24 px-6" style="background:var(--bg-card)">
+  <div class="max-w-5xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <span class="badge" data-drift="ribbon-right">How It Works</span>
+      <h2 class="font-display text-4xl md:text-5xl font-700 mt-4 mb-4" style="color:var(--text)" data-drift="heading">
+        Up and running<br/><span class="grad-text">in three steps.</span>
+      </h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8 relative">
+      <!-- Connecting line (desktop) -->
+      <div class="hidden md:block absolute top-8 left-1/6 right-1/6 h-px"
+           style="background:linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent) 70%, transparent)"></div>
+
+      <!-- Step 1 -->
+      <div class="text-center reveal">
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 relative"
+             style="background:rgba(34,197,94,.12); border:1px solid var(--border)">
+          <span class="font-display font-800 text-xl" style="color:var(--accent)">01</span>
+        </div>
+        <h3 class="font-display font-600 text-lg mb-2" style="color:var(--text)" data-drift="step-left">Connect your stack</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)" data-drift="para-left">
+          Link GitHub, GitLab, or Bitbucket in one click. Nexus maps your entire codebase automatically.
+        </p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="text-center reveal" style="transition-delay:.15s">
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6"
+             style="background:rgba(34,197,94,.2); border:1px solid rgba(34,197,94,.4)">
+          <span class="font-display font-800 text-xl" style="color:var(--accent)">02</span>
+        </div>
+        <h3 class="font-display font-600 text-lg mb-2" style="color:var(--text)" data-drift="step-center">Invite your team</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)" data-drift="para-right">
+          Add teammates, set roles, and start collaborating. Real-time presence so you always see who's working on what.
+        </p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="text-center reveal" style="transition-delay:.3s">
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6"
+             style="background:rgba(34,197,94,.12); border:1px solid var(--border)">
+          <span class="font-display font-800 text-xl" style="color:var(--accent)">03</span>
+        </div>
+        <h3 class="font-display font-600 text-lg mb-2" style="color:var(--text)" data-drift="step-right">Ship with confidence</h3>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)" data-drift="para-left">
+          AI handles code review, deployment checks, and monitoring. You focus on building great product.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ──────────────────────────────────────── -->
+<section class="py-24 px-6">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <span class="badge" data-drift="ribbon-left">Testimonials</span>
+      <h2 class="font-display text-4xl font-700 mt-4" style="color:var(--text)" data-drift="heading">
+        Loved by <span class="grad-text">builders.</span>
+      </h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <!-- T1 -->
+      <div class="feat-card glass rounded-2xl p-7 reveal">
+        <div class="flex gap-1 mb-4">
+          <span class="text-yellow-400 text-sm">★★★★★</span>
+        </div>
+        <p class="text-sm leading-relaxed mb-6" style="color:var(--muted)">
+          "We cut our code review time by 60% in the first week. The AI suggestions are genuinely useful — it caught a race condition our whole team missed."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-display font-700"
+               style="background:rgba(34,197,94,.2); color:var(--accent)">AK</div>
+          <div>
+            <p class="text-sm font-500" style="color:var(--text)">Aisha Kim</p>
+            <p class="text-xs" style="color:var(--muted)">CTO, Forma Labs</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T2 — featured -->
+      <div class="feat-card glass rounded-2xl p-7 reveal" style="transition-delay:.1s; border-color:rgba(34,197,94,.3) !important">
+        <div class="flex gap-1 mb-4">
+          <span class="text-yellow-400 text-sm">★★★★★</span>
+        </div>
+        <p class="text-sm leading-relaxed mb-6" style="color:var(--muted)">
+          "Finally, a platform that grows with us. We went from 5 to 80 engineers and Nexus scaled without a hiccup. The team is also incredibly responsive."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-display font-700"
+               style="background:rgba(34,197,94,.2); color:var(--accent)">MR</div>
+          <div>
+            <p class="text-sm font-500" style="color:var(--text)">Marcus Reid</p>
+            <p class="text-xs" style="color:var(--muted)">VP Engineering, Brightspace</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T3 -->
+      <div class="feat-card glass rounded-2xl p-7 reveal" style="transition-delay:.2s">
+        <div class="flex gap-1 mb-4">
+          <span class="text-yellow-400 text-sm">★★★★★</span>
+        </div>
+        <p class="text-sm leading-relaxed mb-6" style="color:var(--muted)">
+          "We replaced 4 tools with Nexus. The savings alone paid for an enterprise plan twice over. And our team is actually happier."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center font-display font-700"
+               style="background:rgba(34,197,94,.2); color:var(--accent)">SL</div>
+          <div>
+            <p class="text-sm font-500" style="color:var(--text)">Sofia Lund</p>
+            <p class="text-xs" style="color:var(--muted)">Head of Product, Arvid</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ───────────────────────────────────────────── -->
+<section id="pricing" class="py-24 px-6" style="background:var(--bg-card)">
+  <div class="max-w-5xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <span class="badge" data-drift="ribbon-right">Pricing</span>
+      <h2 class="font-display text-4xl md:text-5xl font-700 mt-4 mb-4" style="color:var(--text)" data-drift="heading">
+        Simple, honest pricing.
+      </h2>
+      <p style="color:var(--muted)" data-drift="para-right">Start free. Upgrade when you're ready. No surprises.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <!-- Starter -->
+      <div class="price-card glass rounded-2xl p-8 reveal">
+        <p class="font-display font-600 text-base mb-1" style="color:var(--text)">Starter</p>
+        <p class="mb-6" style="color:var(--muted); font-size:.875rem">For individuals & small teams</p>
+        <p class="font-display text-4xl font-800 mb-1" style="color:var(--text)">$0</p>
+        <p class="text-sm mb-8" style="color:var(--muted)">forever free</p>
+        <ul class="space-y-3 mb-8">
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Up to 3 projects
+          </li>
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            5 team members
+          </li>
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Basic AI suggestions
+          </li>
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Community support
+          </li>
+        </ul>
+        <a href="#" class="btn-outline w-full text-center justify-center text-sm">Get started</a>
+      </div>
+
+      <!-- Pro — featured -->
+      <div class="price-card glass rounded-2xl p-8 featured reveal" style="transition-delay:.12s; position:relative; overflow:hidden">
+        <div class="absolute top-4 right-4 badge" style="font-size:.65rem">Most popular</div>
+        <p class="font-display font-600 text-base mb-1" style="color:var(--text)">Pro</p>
+        <p class="mb-6" style="color:var(--muted); font-size:.875rem">For growing product teams</p>
+        <p class="font-display text-4xl font-800 mb-1" style="color:var(--text)">$49</p>
+        <p class="text-sm mb-8" style="color:var(--muted)">per seat / month</p>
+        <ul class="space-y-3 mb-8">
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Unlimited projects
+          </li>
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Up to 50 members
+          </li>
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Full AI suite
+          </li>
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Priority support (4h SLA)
+          </li>
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Custom domains & SSO
+          </li>
+        </ul>
+        <a href="#" class="btn-primary w-full justify-center text-sm">Start Pro trial</a>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="price-card glass rounded-2xl p-8 reveal" style="transition-delay:.24s">
+        <p class="font-display font-600 text-base mb-1" style="color:var(--text)">Enterprise</p>
+        <p class="mb-6" style="color:var(--muted); font-size:.875rem">For large organizations</p>
+        <p class="font-display text-4xl font-800 mb-1" style="color:var(--text)">Custom</p>
+        <p class="text-sm mb-8" style="color:var(--muted)">volume pricing available</p>
+        <ul class="space-y-3 mb-8">
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Everything in Pro
+          </li>
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            Dedicated infrastructure
+          </li>
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            SOC 2 + audit logs
+          </li>
+          <li class="flex items-center gap-2 text-sm" style="color:var(--muted)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            99.99% SLA
+          </li>
+        </ul>
+        <a href="#" class="btn-outline w-full text-center justify-center text-sm">Contact sales</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ───────────────────────────────────────────────── -->
+<section id="faq" class="py-24 px-6">
+  <div class="max-w-3xl mx-auto">
+
+    <div class="text-center mb-16 reveal">
+      <span class="badge" data-drift="ribbon-left">FAQ</span>
+      <h2 class="font-display text-4xl font-700 mt-4" style="color:var(--text)" data-drift="heading">
+        Got questions? <span class="grad-text">We've got answers.</span>
+      </h2>
+    </div>
+
+    <div class="space-y-3" id="faq-list">
+
+      <div class="faq-item glass rounded-xl overflow-hidden reveal">
+        <button class="faq-trigger w-full flex items-center justify-between p-6 text-left">
+          <span class="font-display font-600 text-base" style="color:var(--text)">Is there a free plan?</span>
+          <svg class="faq-icon flex-shrink-0 transition-transform duration-300" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-body px-6 pb-6">
+          <p class="text-sm leading-relaxed" style="color:var(--muted)">
+            Yes! Our Starter plan is permanently free for individuals and small teams (up to 5 members, 3 projects). No credit card required to get started.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item glass rounded-xl overflow-hidden reveal" style="transition-delay:.08s">
+        <button class="faq-trigger w-full flex items-center justify-between p-6 text-left">
+          <span class="font-display font-600 text-base" style="color:var(--text)">Can I migrate from my existing tools?</span>
+          <svg class="faq-icon flex-shrink-0 transition-transform duration-300" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-body px-6 pb-6">
+          <p class="text-sm leading-relaxed" style="color:var(--muted)">
+            Absolutely. We support one-click import from GitHub, GitLab, Linear, Jira, and Notion. Our team also provides white-glove migration support for Enterprise customers.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item glass rounded-xl overflow-hidden reveal" style="transition-delay:.16s">
+        <button class="faq-trigger w-full flex items-center justify-between p-6 text-left">
+          <span class="font-display font-600 text-base" style="color:var(--text)">How does the AI keep my code private?</span>
+          <svg class="faq-icon flex-shrink-0 transition-transform duration-300" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-body px-6 pb-6">
+          <p class="text-sm leading-relaxed" style="color:var(--muted)">
+            Your code is never used to train shared models. All AI processing happens in isolated, encrypted environments. You retain full ownership of all data at all times.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item glass rounded-xl overflow-hidden reveal" style="transition-delay:.24s">
+        <button class="faq-trigger w-full flex items-center justify-between p-6 text-left">
+          <span class="font-display font-600 text-base" style="color:var(--text)">What's your uptime guarantee?</span>
+          <svg class="faq-icon flex-shrink-0 transition-transform duration-300" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-body px-6 pb-6">
+          <p class="text-sm leading-relaxed" style="color:var(--muted)">
+            We guarantee 99.9% uptime for Pro plans and 99.99% for Enterprise, both backed by financial SLAs. Our current rolling average is 99.98%.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item glass rounded-xl overflow-hidden reveal" style="transition-delay:.32s">
+        <button class="faq-trigger w-full flex items-center justify-between p-6 text-left">
+          <span class="font-display font-600 text-base" style="color:var(--text)">Can I cancel anytime?</span>
+          <svg class="faq-icon flex-shrink-0 transition-transform duration-300" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="faq-body px-6 pb-6">
+          <p class="text-sm leading-relaxed" style="color:var(--muted)">
+            Yes, cancel with a single click from your billing settings. You'll keep access until the end of your billing period. No cancellation fees, no questions asked.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA BANNER ────────────────────────────────────────── -->
+<section class="py-24 px-6 relative overflow-hidden">
+  <div class="blob w-[500px] h-[500px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20"
+       style="background:radial-gradient(circle, #22c55e 0%, transparent 65%)"></div>
+  <div class="relative z-10 max-w-3xl mx-auto text-center glass rounded-3xl py-16 px-10 reveal"
+       style="box-shadow:0 0 80px rgba(34,197,94,.1)">
+    <span class="badge mb-4 inline-block">Start today</span>
+    <h2 class="font-display text-4xl md:text-5xl font-800 mb-4" style="color:var(--text)">
+      Ready to build<br/><span class="grad-text">something great?</span>
+    </h2>
+    <p class="text-lg mb-10" style="color:var(--muted)">
+      Join 12,000+ teams already shipping faster with Nexus. Free to start, no credit card needed.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="#" class="btn-primary text-base">
+        Get started for free
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#" class="btn-outline text-base">Talk to sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────────── -->
+<footer class="py-16 px-6" style="border-top:1px solid var(--border)">
+  <div class="max-w-7xl mx-auto">
+
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-10 mb-12">
+
+      <!-- Brand col -->
+      <div class="col-span-2">
+        <a href="#" class="flex items-center gap-2.5 mb-4">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--accent)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="font-display font-700 text-lg" style="color:var(--text)">Nexus</span>
+        </a>
+        <p class="text-sm max-w-xs leading-relaxed" style="color:var(--muted)">
+          The AI-powered platform that unifies your entire product workflow. Built for teams who ship.
+        </p>
+        <div class="flex gap-4 mt-6">
+          <!-- Twitter/X -->
+          <a href="#" class="w-9 h-9 glass rounded-lg flex items-center justify-center transition-colors hover:border-green-500"
+             style="border:1px solid var(--border)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><path d="M4 4l16 16M4 20L20 4"/></svg>
+          </a>
+          <!-- GitHub -->
+          <a href="#" class="w-9 h-9 glass rounded-lg flex items-center justify-center transition-colors hover:border-green-500"
+             style="border:1px solid var(--border)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </a>
+          <!-- LinkedIn -->
+          <a href="#" class="w-9 h-9 glass rounded-lg flex items-center justify-center transition-colors hover:border-green-500"
+             style="border:1px solid var(--border)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted)"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Product col -->
+      <div>
+        <p class="font-display font-600 text-sm mb-4" style="color:var(--text)">Product</p>
+        <ul class="space-y-2.5">
+          <li><a href="#features" class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Features</a></li>
+          <li><a href="#pricing"  class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Pricing</a></li>
+          <li><a href="#"        class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Changelog</a></li>
+          <li><a href="#"        class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Roadmap</a></li>
+          <li><a href="#"        class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Status</a></li>
+        </ul>
+      </div>
+
+      <!-- Company col -->
+      <div>
+        <p class="font-display font-600 text-sm mb-4" style="color:var(--text)">Company</p>
+        <ul class="space-y-2.5">
+          <li><a href="#" class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">About</a></li>
+          <li><a href="#" class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Blog</a></li>
+          <li><a href="#" class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Careers</a></li>
+          <li><a href="#" class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Press</a></li>
+          <li><a href="#" class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Security</a></li>
+        </ul>
+      </div>
+
+      <!-- Legal col -->
+      <div>
+        <p class="font-display font-600 text-sm mb-4" style="color:var(--text)">Legal</p>
+        <ul class="space-y-2.5">
+          <li><a href="#" class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Privacy</a></li>
+          <li><a href="#" class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Terms</a></li>
+          <li><a href="#" class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">Cookies</a></li>
+          <li><a href="#" class="text-sm transition-colors hover:text-green-400" style="color:var(--muted)">DPA</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="h-px-grad mb-8"></div>
+
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="text-xs" style="color:var(--muted)">© 2025 Nexus, Inc. All rights reserved.</p>
+      <p class="text-xs" style="color:var(--muted)">Built with ♥ for teams who ship</p>
+    </div>
+
+  </div>
+</footer>
+<script src="index.js"></script>
+
+</body>
+</html>
